@@ -31,6 +31,7 @@ Needs zsh and `r`. Nothing else.
 ## What it lists
 
 Everything directly inside `~/scripts`: each folder, each executable file, and each `.zsh` file.
+`__pycache__` is left out.
 Set `S_SCRIPTS_DIR` to list another folder.
 
 ## Where a description comes from
@@ -42,5 +43,9 @@ Set `S_SCRIPTS_DIR` to list another folder.
 | The tagline in the README title of the tool's folder | `# md2pdf — Convert Markdown to PDF` |
 | The first sentence of that README | |
 | The header comment or docstring of the tool's script | `# backup: copy the photo library to the external disk` |
+
+In a script, the shebang, blank lines, a bare `#` and a docstring's opening quotes on a line of
+their own may come before the description. The script's own name at the start
+(`backup — copy …`, `backup: copy …`) is dropped.
 
 A tool with none of these shows `—`.

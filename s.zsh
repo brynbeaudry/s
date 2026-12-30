@@ -37,14 +37,22 @@ _s_readme() {
 }
 
 _s_header() {
-  local line text="" i=0
+  setopt localoptions extendedglob
+  local line text="" i=0 doc=0
   REPLY=""
   while IFS= read -r line && (( i++ < 20 )); do
     if [[ -z $text ]]; then
+      # before the description: the shebang, blank lines, a bare "#", and a docstring's opening
+      # quotes on a line of their own are skipped
+      if (( doc )); then
+        [[ $line == [[:space:]]# ]] && continue
+        text=${line##[[:space:]]#}
+        continue
+      fi
       case $line in
-        '#!'*|'') continue ;;
+        '#!'*|''|'#') continue ;;
         '# '*) text=${line#\# } ;;
-        '"""'*) text=${line#\"\"\"}; [[ -n $text ]] || continue ;;
+        '"""'*|"'''"*) text=${line[4,-1]}; doc=1; [[ -n $text ]] || continue ;;
         *) return ;;
       esac
     else
@@ -83,6 +91,7 @@ s() {
   local p w=0
   paths=($root/*(N/) $root/*(N.x) $root/*.zsh(N.))
   paths=(${paths:#$_S_SELF})
+  paths=(${paths:#*/__pycache__})
   paths=(${(i)paths})
   (( ${#paths} )) || { print "s: nothing in $root"; return 1 }
   for p in $paths; do (( ${#p:t} > w )) && w=${#p:t}; done
